@@ -1,0 +1,59 @@
+class TodoList : IEnumerable<TodoItem>
+{
+    private readonly List<TodoItem> items = new();
+    public int Count => items.Count;
+
+    public void Add(TodoItem item)
+    {
+        items.Add(item);
+    }
+
+    public TodoItem GetItem(int index)
+    {
+        if (index < 0 || index >= Count) throw new ArgumentException("Задача не найдена.");
+        return items[index];
+    }
+
+    public void Delete(int index)
+    {
+        GetItem(index);
+        items.RemoveAt(index);
+    }
+
+
+
+    public TodoItem this[int index] => GetItem(index);
+
+    public IEnumerator<TodoItem> GetEnumerator()
+    {
+        foreach (TodoItem item in items) yield return item;
+    }
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+    public void SetStatus(int index, TodoStatus status) => GetItem(index).SetStatus(status);
+
+    public void View(bool showIndex, bool showDone, bool showDate)
+    {
+        var rows = new List<string[]>();
+        for (int i = 0; i < Count; i++)
+        {
+            TodoItem item = GetItem(i);
+            var cells = new List<string>();
+            if (showIndex) cells.Add(i.ToString());
+            cells.Add(item.ShortText());
+            if (showDone) cells.Add(item.StatusText());
+            if (showDate) cells.Add(item.LastUpdate.ToString("g"));
+            rows.Add(cells.ToArray());
+        }
+        if (rows.Count == 0) return;
+        int[] widths = new int[rows[0].Length];
+        foreach (string[] row in rows)
+            for (int i = 0; i < row.Length; i++)
+                widths[i] = Math.Max(widths[i], row[i].Length);
+        foreach (string[] row in rows)
+            Console.WriteLine(string.Join(" | ", row.Select((cell, i) => cell.PadRight(widths[i]))));
+    }
+
+
+}
